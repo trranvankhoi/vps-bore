@@ -36,7 +36,7 @@ LOG_EVERY = 100                   # Log moi N step
 
 # ==================== TOKENIZER ====================
 MIN_FREQ = 2          # Tan suat toi thieu de giu token trong vocab
-SPECIAL_TOKENS = ["<pad>", "unknown", "<bos>", "<eos>", "<mask>"]
+SPECIAL_TOKENS = ["<pad>", "unk", "<bos>", "<eos>", "<mask>"]
 
 # ==================== DEVICE & MULTI-GPU ====================
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
