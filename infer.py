@@ -8,6 +8,15 @@ from tokenizer import BPETokenizer
 from model import VietnameseTransformerLM
 
 
+def _strip_module_prefix(state_dict):
+    """Bo tien to 'module.' neu state_dict duoc luu tu DataParallel."""
+    new_state_dict = {}
+    for k, v in state_dict.items():
+        name = k[7:] if k.startswith("module.") else k
+        new_state_dict[name] = v
+    return new_state_dict
+
+
 def load_model_and_tokenizer(model_path=MODEL_PATH, vocab_path=VOCAB_PATH, merges_path=MERGES_PATH):
     """Tai model va tokenizer da luu."""
     tokenizer = BPETokenizer.load(vocab_path, merges_path)
@@ -25,9 +34,13 @@ def load_model_and_tokenizer(model_path=MODEL_PATH, vocab_path=VOCAB_PATH, merge
 
     checkpoint = torch.load(model_path, map_location=DEVICE)
     if "model_state_dict" in checkpoint:
-        model.load_state_dict(checkpoint["model_state_dict"])
+        state_dict = checkpoint["model_state_dict"]
     else:
-        model.load_state_dict(checkpoint)
+        state_dict = checkpoint
+
+    # Bo tien to 'module.' neu can thiet
+    state_dict = _strip_module_prefix(state_dict)
+    model.load_state_dict(state_dict)
 
     model.eval()
     print("Model va tokenizer da tai xong.")

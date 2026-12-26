@@ -47,6 +47,13 @@ def load_corpus(path):
     return texts
 
 
+def _get_model_state_dict(model):
+    """Lay state_dict trong khi model co the duoc bao boi DataParallel."""
+    if hasattr(model, "module"):
+        return model.module.state_dict()
+    return model.state_dict()
+
+
 def train_model(corpus_path, epochs=EPOCHS, batch_size=BATCH_SIZE,
                 lr=LEARNING_RATE, save_path=MODEL_PATH):
     print(f"Su dung thiet bi: {DEVICE}")
@@ -105,7 +112,7 @@ def train_model(corpus_path, epochs=EPOCHS, batch_size=BATCH_SIZE,
 
             if global_step % SAVE_EVERY == 0:
                 torch.save({
-                    "model_state_dict": model.state_dict(),
+                    "model_state_dict": _get_model_state_dict(model),
                     "optimizer_state_dict": optimizer.state_dict(),
                     "step": global_step,
                     "loss": loss.item(),
@@ -118,7 +125,7 @@ def train_model(corpus_path, epochs=EPOCHS, batch_size=BATCH_SIZE,
         if avg_epoch_loss < best_loss:
             best_loss = avg_epoch_loss
             torch.save({
-                "model_state_dict": model.state_dict(),
+                "model_state_dict": _get_model_state_dict(model),
                 "optimizer_state_dict": optimizer.state_dict(),
                 "epoch": epoch,
                 "loss": best_loss,
@@ -126,7 +133,7 @@ def train_model(corpus_path, epochs=EPOCHS, batch_size=BATCH_SIZE,
             print(f"[Best] Da luu model tot nhat tai epoch {epoch + 1}")
 
     torch.save({
-        "model_state_dict": model.state_dict(),
+        "model_state_dict": _get_model_state_dict(model),
         "tokenizer_vocab": tokenizer.vocab,
         "tokenizer_merges": tokenizer.merges,
     }, save_path)

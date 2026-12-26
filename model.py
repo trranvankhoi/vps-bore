@@ -6,7 +6,7 @@ Kien truc kieu GPT (decoder-only), dung cho language modeling tieng Viet
 import math
 import torch
 import torch.nn as nn
-from config import DEVICE, VOCAB_SIZE, EMBED_DIM, NUM_LAYERS, NUM_HEADS, FF_DIM, MAX_LEN, DROPOUT
+from config import DEVICE, VOCAB_SIZE, EMBED_DIM, NUM_LAYERS, NUM_HEADS, FF_DIM, MAX_LEN, DROPOUT, NUM_GPUS
 
 
 class MultiHeadSelfAttention(nn.Module):
@@ -148,6 +148,12 @@ def create_model(vocab_size=VOCAB_SIZE, embed_dim=EMBED_DIM, num_layers=NUM_LAYE
         dropout=dropout,
     )
     model.to(DEVICE)
-    num_params = model.count_parameters()
+
+    # Su dung DataParallel neu co nhieu GPU
+    if NUM_GPUS > 1:
+        print(f"Su dung DataParallel tren {NUM_GPUS} GPU")
+        model = nn.DataParallel(model)
+
+    num_params = model.module.count_parameters() if hasattr(model, "module") else model.count_parameters()
     print(f"Model da tao. Tong tham so trainable: {num_params:,} (~{num_params/1e6:.1f}M)")
     return model
