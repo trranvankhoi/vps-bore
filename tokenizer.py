@@ -126,10 +126,21 @@ class BPETokenizer:
     def decode(self, ids: List[int]) -> str:
         tokens = []
         for id_ in ids:
-            token = self.inv_vocab.get(id_, "<unk>")
+            token = self.inv_vocab.get(id_, " unknown")
+            # Loai bo cac token dac biet
+            if token in ("<bos>", "<eos>", "<pad>", " unknown"):
+                continue
             tokens.append(token)
 
-        text = "".join(tokens)
+        # Noi voi khoang trang giua cac token
+        text = " ".join(tokens)
+
+        # Xoa khoang trang truoc dau cau
+        text = re.sub(r'\s+([.,!?;:])', r'', text)
+
+        # Xoa khoang trang du
+        text = re.sub(r'\s+', ' ', text).strip()
+
         return text
 
     def save(self, vocab_path: str = VOCAB_PATH, merges_path: str = MERGES_PATH):
